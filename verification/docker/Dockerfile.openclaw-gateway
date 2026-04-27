@@ -1,0 +1,26 @@
+# Real OpenClaw image with censgate-redact installed from the package registry.
+# OPENCLAW_TAG must match the CLI/runtime used for `openclaw plugins install`.
+ARG OPENCLAW_TAG=2026.4.24
+FROM ghcr.io/openclaw/openclaw:${OPENCLAW_TAG}
+
+USER root
+
+USER node
+
+ENV OPENCLAW_STATE_DIR=/home/node/.openclaw
+ARG OPENCLAW_REDACT_PACKAGE=@censgate/openclaw-redact@latest
+
+RUN mkdir -p /home/node/.openclaw \
+  && openclaw plugins install "${OPENCLAW_REDACT_PACKAGE}" --force --dangerously-force-unsafe-install
+
+USER root
+
+COPY verification/openclaw/openclaw.json /home/node/.openclaw/openclaw.json
+
+RUN chown -R node:node /home/node/.openclaw
+
+USER node
+
+EXPOSE 18789
+
+CMD ["openclaw", "gateway"]

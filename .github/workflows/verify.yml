@@ -1,0 +1,73 @@
+name: Verify OpenClaw Redact
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      openclaw_redact_package:
+        description: "Package spec installed in the gateway E2E image"
+        required: false
+        default: "@censgate/openclaw-redact@latest"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Start Redact and run verification
+        run: make verify
+        env:
+          REDACT_VERIFY_ENDPOINT: http://127.0.0.1:8080
+
+      - name: Upload verification report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verification-report
+          path: verification-report.json
+          if-no-files-found: ignore
+
+  verify-openclaw-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: OpenClaw Docker E2E
+        run: make verify-openclaw-e2e
+        env:
+          REDACT_VERIFY_ENDPOINT: http://127.0.0.1:8080
+          OPENCLAW_GATEWAY_URL: http://127.0.0.1:18789
+          OPENCLAW_TAG: 2026.4.24
+          OPENCLAW_REDACT_PACKAGE: ${{ github.event.inputs.openclaw_redact_package || '@censgate/openclaw-redact@latest' }}
