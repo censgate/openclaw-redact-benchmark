@@ -1,0 +1,39 @@
+{
+  "name": "openclaw-redact-benchmark",
+  "version": "0.1.0",
+  "description": "Extended verification and benchmarks for @censgate/openclaw-redact",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "npm run test:verification",
+    "test:verification": "vitest run --config vitest.verification.config.ts",
+    "test:openclaw-e2e": "vitest run --config vitest.openclaw-e2e.config.ts",
+    "benchmark": "tsx benchmarks/http-latency.bench.ts",
+    "benchmark:openclaw-gateway": "node benchmarks/openclaw-gateway-latency.mjs",
+    "lint": "eslint benchmarks/ verification/",
+    "lint:fix": "eslint benchmarks/ verification/ --fix",
+    "typecheck": "tsc --noEmit"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/censgate/openclaw-redact-benchmark.git"
+  },
+  "bugs": {
+    "url": "https://github.com/censgate/openclaw-redact-benchmark/issues"
+  },
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.14.0"
+  },
+  "dependencies": {
+    "@censgate/openclaw-redact": "^0.1.3"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "eslint": "^9.0.0",
+    "tsx": "^4.0.0",
+    "typescript": "^5.5.0",
+    "typescript-eslint": "^8.0.0",
+    "vitest": "^3.0.0"
+  }
+}
