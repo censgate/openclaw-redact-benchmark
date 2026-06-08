@@ -7,7 +7,7 @@ import { buildReport, writeReportJson } from "./report.js";
  * Writes verification-report.json after the suite using persisted metrics JSONL.
  */
 export default class VerificationReporter implements Reporter {
-  onFinished(): void {
+  onTestRunEnd(): void {
     const aggregated = aggregateMetricsFromStore();
     const report = buildReport(aggregated, getVerifyEndpoint());
     writeReportJson(report);
