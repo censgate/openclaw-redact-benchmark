@@ -8,11 +8,7 @@ export default defineConfig({
     pool: "threads",
     maxConcurrency: 1,
     fileParallelism: false,
-    poolOptions: {
-      threads: {
-        isolate: false,
-        singleThread: true,
-      },
-    },
+    maxWorkers: 1,
+    isolate: false,
   },
 });
